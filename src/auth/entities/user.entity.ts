@@ -17,6 +17,6 @@ export class User {
   @Column({ type: 'varchar', nullable: true })
   resetToken: string | null;
 
-  @Column({ type: 'datetime', nullable: true })
+  @Column({ type: 'timestamp', nullable: true })   // sebelumnya 'datetime'
   resetTokenExpires: Date | null;
 }
