@@ -1,45 +1,65 @@
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
 import {
   ArrayMinSize,
   IsArray,
   IsInt,
   IsNotEmpty,
-  IsNumber,
-  IsOptional,
   IsString,
   IsUUID,
   MaxLength,
   Min,
   ValidateNested,
-} from 'class-validator';
+} from "class-validator";
 
-export class CreateOrderItemInputDto {
+export class CreateOrderItemDto {
   @IsUUID()
-  bookId: string;
+  readonly bookId: string;
 
   @IsInt()
   @Min(1)
-  quantity: number;
+  readonly quantity: number;
+
+  @IsInt()
+  @Min(0)
+  readonly price: number;
 }
 
 export class CreateOrderDto {
   @IsUUID()
-  customerId: string;
+  readonly customerId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  readonly orderNumber: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  readonly shippingRecipientName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(20)
+  readonly shippingPhone: string;
+
+  @IsString()
+  @IsNotEmpty()
+  readonly shippingAddress: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  readonly shippingCity: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(10)
+  readonly shippingPostalCode: string;
 
   @IsArray()
   @ArrayMinSize(1)
   @ValidateNested({ each: true })
-  @Type(() => CreateOrderItemInputDto)
-  items: CreateOrderItemInputDto[];
-
-  @IsString()
-  @IsOptional()
-  @IsNotEmpty()
-  @MaxLength(50)
-  orderNumber?: string;
-
-  @IsNumber()
-  @IsOptional()
-  @Min(0)
-  totalAmount?: number;
+  @Type(() => CreateOrderItemDto)
+  readonly items: CreateOrderItemDto[];
 }

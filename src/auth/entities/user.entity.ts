@@ -19,4 +19,5 @@ export class User {
 
   @Column({ type: 'timestamp', nullable: true })   // sebelumnya 'datetime'
   resetTokenExpires: Date | null;
+    userRoles: any;
 }

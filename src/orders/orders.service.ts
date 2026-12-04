@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+    BadRequestException,
+    ConflictException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Order } from './entities/orders.entity.js';
@@ -45,7 +50,16 @@ export class OrdersService {
 
     //simpan data (buat order sekaligus item-nya, stok berkurang)
     async simpanData(createOrderDto: CreateOrderDto): Promise<Order>{
-        const { customerId, items } = createOrderDto
+        const {
+            customerId,
+            orderNumber,
+            shippingRecipientName,
+            shippingPhone,
+            shippingAddress,
+            shippingCity,
+            shippingPostalCode,
+            items,
+        } = createOrderDto
 
         if(!items || items.length === 0){
             throw new BadRequestException('Item pesanan tidak boleh kosong')
@@ -58,6 +72,12 @@ export class OrdersService {
             const customer = await manager.findOneBy(Customer, { id: customerId })
             if(!customer){
                 throw new NotFoundException(`Pelanggan ${customerId} tidak ditemukan`)
+            }
+
+            //nomor order harus unik
+            const sudahAda = await manager.findOneBy(Order, { orderNumber })
+            if(sudahAda){
+                throw new ConflictException(`Nomor order ${orderNumber} sudah dipakai`)
             }
 
             let total = 0
@@ -82,7 +102,7 @@ export class OrdersService {
                     throw new BadRequestException(`Stok buku "${book.title}" tidak cukup`)
                 }
 
-                //snapshot harga saat transaksi
+                //snapshot harga saat transaksi (diambil dari tabel books, bukan dari request)
                 const price = Number(book.price)
                 const subtotal = price * i.quantity
                 total += subtotal
@@ -98,9 +118,14 @@ export class OrdersService {
             const order = await manager.save(
                 manager.create(Order, {
                     customerId,
-                    orderNumber: `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+                    orderNumber,
                     status: 'pending',
-                    totalAmount: total
+                    totalAmount: total,
+                    shippingRecipientName,
+                    shippingPhone,
+                    shippingAddress,
+                    shippingCity,
+                    shippingPostalCode,
                 })
             )
 

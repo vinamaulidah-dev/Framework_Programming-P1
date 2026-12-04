@@ -1,8 +1,7 @@
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, MaxLength } from "class-validator";
 
 export class CreateCategoryDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  name: string;
+  @IsNotEmpty({ message: 'Nama Harus Diisi' })
+  @MaxLength(100, { message: 'Nama Maksimal 100 Karakter' })
+  readonly name: string;
 }

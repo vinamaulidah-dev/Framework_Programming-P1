@@ -32,6 +32,22 @@ export class Order {
   @Column({ name: 'total_amount', type: 'decimal', precision: 12, scale: 2, default: 0 })
   totalAmount: number;
 
+  // snapshot alamat pengiriman saat checkout
+  @Column({ name: 'shipping_recipient_name', type: 'varchar', length: 150 })
+  shippingRecipientName: string;
+
+  @Column({ name: 'shipping_phone', type: 'varchar', length: 20 })
+  shippingPhone: string;
+
+  @Column({ name: 'shipping_address', type: 'text' })
+  shippingAddress: string;
+
+  @Column({ name: 'shipping_city', type: 'varchar', length: 100 })
+  shippingCity: string;
+
+  @Column({ name: 'shipping_postal_code', type: 'varchar', length: 10 })
+  shippingPostalCode: string;
+
   // customers (1) -> (N) orders
   @ManyToOne(() => Customer, (customer) => customer.orders, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'customer_id' })
