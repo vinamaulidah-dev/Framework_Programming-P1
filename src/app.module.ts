@@ -19,6 +19,7 @@ import { PaymentsModule } from './payments/payments.module.js';
 import { ShipmentsModule } from './shipments/shipments.module.js';
 import { RolesModule } from './roles/roles.module.js';
 import { PermissionsModule } from './permissions/permissions.module.js';
+import { UsersModule } from './users/users.module.js';
 
 
 @Module({
@@ -79,7 +80,9 @@ import { PermissionsModule } from './permissions/permissions.module.js';
 
     RolesModule,
 
-    PermissionsModule
+    PermissionsModule,
+
+    UsersModule
   ],
   controllers: [AppController],
   providers: [AppService],

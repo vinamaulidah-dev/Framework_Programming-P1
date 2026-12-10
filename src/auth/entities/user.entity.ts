@@ -1,23 +1,44 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+} from 'typeorm';
+import { UserRole } from '../../roles/entities/user_roles.entity.js';
 
 @Entity('users')
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column()
+  @Column({ length: 100 })
   name: string;
 
-  @Column({ unique: true })
+  @Column({ unique: true, length: 150 })
   email: string;
 
-  @Column()
+  // Hanya menyimpan password hash, bukan password asli.
+  @Column({ select: false })
   password: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ name: 'is_active', default: true })
+  isActive: boolean;
+
+  // dipakai alur reset password di folder auth
+  @Column({ name: 'reset_token', type: 'varchar', nullable: true })
   resetToken: string | null;
 
-  @Column({ type: 'timestamp', nullable: true })   // sebelumnya 'datetime'
+  @Column({ name: 'reset_token_expires', type: 'timestamp', nullable: true })
   resetTokenExpires: Date | null;
-    userRoles: any;
+
+  @OneToMany(() => UserRole, (userRole) => userRole.user)
+  userRoles: UserRole[];
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
 }
